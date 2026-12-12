@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synapse — IA et informatique (Seconde)</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f0efe9;
+      --text: #1b1e23;
+      --text-muted: #5a606d;
+      --border: #e2e1da;
+      --accent: #2554d4;
+      --accent-soft: #eaf0ff;
+      --accent-hover: #1b42ad;
+      --success: #18794e;
+      --success-soft: #e6f6ee;
+      --warn: #b25e09;
+      --warn-soft: #fff4e5;
+      --danger: #c62828;
+      --danger-soft: #fdecec;
+      --code-bg: #161922;
+      --code-fg: #e8ecf5;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111318;
+      --surface: #191d26;
+      --surface-alt: #222734;
+      --text: #edf0f7;
+      --text-muted: #9aa3b5;
+      --border: #2c3344;
+      --accent: #6d96ff;
+      --accent-soft: #1d2a47;
+      --accent-hover: #8aaeff;
+      --success: #46c88a;
+      --success-soft: #152e23;
+      --warn: #f0a44b;
+      --warn-soft: #332512;
+      --danger: #f07178;
+      --danger-soft: #36191d;
+      --code-bg: #0c0e14;
+      --code-fg: #e8ecf5;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 62px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .brand-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    nav.main-nav {
+      display: flex;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    nav.main-nav button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav.main-nav button:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    nav.main-nav button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .streak-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Status bar */
+    .status-strip {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0.35rem 1.25rem;
+    }
+
+    .status-strip-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .py-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+    .dot.loading { background: var(--warn); }
+    .dot.ready { background: var(--success); }
+
+    /* Main container */
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 1.75rem auto 3rem;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Hero & progress */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.75rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0 0 1.1rem;
+      color: var(--text-muted);
+      max-width: 78ch;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Chapter cards */
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .chapter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      transition: transform 0.15s, border-color 0.15s;
+      cursor: pointer;
+    }
+
+    .chapter-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .chapter-card.done { border-left: 4px solid var(--success); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .q-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .status-chip {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .status-chip.done { background: var(--success-soft); color: var(--success); }
+    .status-chip.started { background: var(--warn-soft); color: var(--warn); }
+
+    .chapter-card h2 {
+      margin: 0;
+      font-size: 1.07rem;
+      line-height: 1.35;
+    }
+
+    .chapter-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-steps {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.2rem;
+    }
+
+    .mini-step {
+      font-size: 0.74rem;
+      padding: 0.15rem 0.48rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .mini-step.ok {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+      font-weight: 600;
+    }
+
+    /* Lesson detail view */
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      font-family: inherit;
+    }
+    .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .lesson-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.8rem;
+      box-shadow: var(--shadow);
+    }
+
+    .lesson-tabs {
+      display: flex;
+      gap: 0.45rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin: 1.1rem 0 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    .lesson-tab {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .lesson-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 0.95rem 1.15rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+
+    .callout.ethics {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .callout strong { display: block; margin-bottom: 0.25rem; }
+
+    .notions-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.3rem;
+      font-size: 0.9rem;
+    }
+
+    .notions-table th, .notions-table td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .notions-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    /* Interactive lab box */
+    .lab-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      margin: 1rem 0;
+    }
+
+    .lab-box h3 { margin-top: 0; font-size: 1.05rem; }
+
+    .lab-controls {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 0.8rem 0;
+    }
+
+    .lab-controls label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    input[type="range"] { accent-color: var(--accent); }
+    select, input[type="text"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.05rem;
+      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.success { background: var(--success); }
+
+    /* Python editor */
+    .editor-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+
+    .editor-head {
+      background: var(--surface-alt);
+      padding: 0.55rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    textarea.code-area {
+      width: 100%;
+      min-height: 210px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: none;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      tab-size: 4;
+    }
+
+    .console-out {
+      background: #0b0d12;
+      color: #d7e3ff;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      padding: 0.9rem 1rem;
+      min-height: 70px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border-top: 1px solid #262c3d;
+    }
+    .console-out.error { color: #ff8a8a; }
+
+    /* Quiz */
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1rem;
+      background: var(--surface-alt);
+    }
+
+    .quiz-q { font-weight: 700; margin: 0 0 0.7rem; }
+
+    .quiz-options {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .quiz-opt.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); font-weight: 700; }
+    .quiz-opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+    .quiz-feedback {
+      margin-top: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Lexique & Flashcards */
+    .lexique-toolbar {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+    }
+
+    .flashcard-stage {
+      max-width: 620px;
+      margin: 1.2rem auto;
+      text-align: center;
+    }
+
+    .flashcard {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 2.2rem 1.8rem;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .flashcard-meta { font-size: 0.78rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 0.6rem; }
+    .flashcard-term { font-size: 1.45rem; font-weight: 800; margin: 0 0 0.5rem; }
+    .flashcard-def { font-size: 1rem; color: var(--text); margin: 0.6rem 0 0; }
+    .flashcard-hint { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.9rem; }
+
+    .lexique-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .term-card.locked {
+      opacity: 0.62;
+      background: var(--surface-alt);
+    }
+
+    .term-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .term-title { font-weight: 700; font-size: 0.98rem; }
+    .term-q { font-size: 0.74rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 0.12rem 0.45rem; border-radius: 6px; }
+
+    /* Profile */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-val { font-size: 1.7rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Modal (Espace professeur) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 740px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 1.5rem 1.7rem;
+      box-shadow: var(--shadow);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.4rem 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links a, .footer-links button {
+      color: var(--accent);
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+    .footer-links a:hover, .footer-links button:hover { text-decoration: underline; }
+
+    .token-pill {
+      display: inline-block;
+      padding: 0.18rem 0.45rem;
+      margin: 0.15rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+    }
+
+    .prob-bar-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 56px;
+      gap: 0.6rem;
+      align-items: center;
+      margin: 0.35rem 0;
+      font-size: 0.86rem;
+    }
+    .prob-bar-track {
+      height: 10px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .prob-bar-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" onclick="switchView('parcours')" aria-label="Accueil Synapse">
+      <span class="brand-name">synapse</span>
+      <span class="brand-sub">IA et informatique · Seconde</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <button id="nav-parcours" class="active" onclick="switchView('parcours')">Parcours</button>
+      <button id="nav-lexique" onclick="switchView('lexique')">Lexique</button>
+      <button id="nav-sandbox" onclick="switchView('sandbox')">Bac à sable</button>
+      <button id="nav-profil" onclick="switchView('profil')">Profil</button>
+    </nav>
+
+    <div class="topbar-tools">
+      <span class="streak-pill" id="streak-display">0 jour d'affilée</span>
+      <button class="icon-btn" id="theme-toggle" title="Basculer le thème clair/sombre" onclick="toggleTheme()">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="status-strip">
+  <div class="status-strip-inner">
+    <span class="py-badge"><span class="dot" id="py-dot"></span><span id="py-status">Python se chargera au premier exercice de code</span></span>
+    <span>Programme Seconde GT · Intelligence artificielle et informatique (projet déc. 2026)</span>
+  </div>
+</div>
+
+<main>
+  <!-- VUE 1 : PARCOURS -->
+  <section id="view-parcours" class="view active">
+    <div id="parcours-home">
+      <div class="hero">
+        <span class="hero-tag">Seconde générale et technologique</span>
+        <h1>Comprendre l'informatique et l'intelligence artificielle par le parcours des données</h1>
+        <p>Cinq questions progressives pour explorer comment le monde devient des données, comment les algorithmes et les systèmes d'IA les traitent, et quelles infrastructures physiques les soutiennent. Aucun prérequis au-delà du collège.</p>
+        <div class="progress-wrap">
+          <div class="progress-track"><div class="progress-fill" id="global-progress-fill"></div></div>
+          <span class="progress-label" id="global-progress-text">0 / 5 questions validées</span>
+        </div>
+      </div>
+      <div class="chapters-grid" id="chapters-grid"></div>
+    </div>
+
+    <div id="lesson-detail" style="display:none;">
+      <button class="back-btn" onclick="closeLesson()">← Retour au parcours</button>
+      <div class="lesson-shell" id="lesson-shell"></div>
+    </div>
+  </section>
+
+  <!-- VUE 2 : LEXIQUE -->
+  <section id="view-lexique" class="view">
+    <div class="hero">
+      <span class="hero-tag">Notions exigibles</span>
+      <h1>Lexique & cartes mémoire</h1>
+      <p>Les notions se débloquent automatiquement lorsque vous validez le quiz de chaque question (ou peuvent être consultées librement en mode professeur). Utilisez les flashcards pour ancrer le vocabulaire scientifique.</p>
+    </div>
+
+    <div class="lexique-toolbar">
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+        <select id="lex-filter" onchange="renderLexique()">
+          <option value="all">Toutes les questions</option>
+          <option value="1">Question 1 — Données</option>
+          <option value="2">Question 2 — Algorithmes</option>
+          <option value="3">Question 3 — IA prédictive</option>
+          <option value="4">Question 4 — IA générative</option>
+          <option value="5">Question 5 — Infrastructures</option>
+        </select>
+        <input type="text" id="lex-search" placeholder="Rechercher une notion..." oninput="renderLexique()" />
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn secondary" id="btn-mode-list" onclick="setLexMode('list')">Liste</button>
+        <button class="btn" id="btn-mode-cards" onclick="setLexMode('cards')">Cartes mémoire</button>
+      </div>
+    </div>
+
+    <div id="lexique-content"></div>
+  </section>
+
+  <!-- VUE 3 : BAC À SABLE PYTHON -->
+  <section id="view-sandbox" class="view">
+    <div class="hero">
+      <span class="hero-tag">Expérimentation</span>
+      <h1>Bac à sable Python dans le navigateur</h1>
+      <p>Lisez, exécutez et modifiez librement des scripts Python illustrant les cinq questions du programme. Le code s'exécute localement sur votre ordinateur grâce à Pyodide.</p>
+    </div>
+
+    <div class="lab-controls">
+      <label>
+        Charger un exemple du programme :
+        <select id="sandbox-preset" onchange="loadSandboxPreset()">
+          <option value="q1">Q1 — Filtrer et trier une table de données</option>
+          <option value="q2">Q2 — Algorithme de recommandation à règles explicites</option>
+          <option value="q3">Q3 — Évaluer un classifieur sur un jeu de test</option>
+          <option value="q4">Q4 — Génération jeton par jeton (vraisemblance)</option>
+          <option value="q5">Q5 — Estimer la taille d'un transfert et son empreinte</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="editor-wrap">
+      <div class="editor-head">
+        <span>script.py (Python 3 via Pyodide)</span>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn secondary" onclick="loadSandboxPreset()">Réinitialiser</button>
+          <button class="btn" onclick="runSandbox()">▶ Exécuter</button>
+        </div>
+      </div>
+      <textarea id="sandbox-code" class="code-area" spellcheck="false"></textarea>
+      <div id="sandbox-out" class="console-out">Cliquez sur « Exécuter » pour lancer Python dans le navigateur.</div>
+    </div>
+  </section>
+
+  <!-- VUE 4 : PROFIL -->
+  <section id="view-profil" class="view">
+    <div class="hero">
+      <span class="hero-tag">Suivi personnel</span>
+      <h1>Votre progression locale</h1>
+      <p>Toutes vos données de progression sont stockées uniquement dans ce navigateur (<code>localStorage</code>). Aucun compte n'est requis et aucune information n'est envoyée sur un serveur.</p>
+    </div>
+
+    <div class="stats-grid" id="profile-stats"></div>
+
+    <div class="lesson-shell" style="margin-bottom:1.25rem;">
+      <h2 style="margin-top:0;">Compétences transversales du programme</h2>
+      <div id="competences-list"></div>
+    </div>
+
+    <div class="lesson-shell">
+      <h2 style="margin-top:0;">Sauvegarde et gestion</h2>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Vous pouvez exporter votre progression au format JSON pour la reprendre sur un autre poste (par exemple au lycée puis à la maison).</p>
+      <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+        <button class="btn secondary" onclick="exportProgress()">Exporter ma progression (.json)</button>
+        <label class="btn secondary" style="display:inline-flex;align-items:center;cursor:pointer;">
+          Importer un fichier (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="importProgress(event)" />
+        </label>
+        <button class="btn secondary" style="color:var(--danger);border-color:var(--danger);" onclick="resetProgress()">Réinitialiser ma progression</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>Progression enregistrée dans ce navigateur uniquement, aucune donnée transmise.</div>
+    <div class="footer-links">
+      <button onclick="openTeacherModal()">Espace professeur & corrigés</button>
+      <a href="https://www.education.gouv.fr/sites/default/files/document/projet-de-revision-du-programme-de-sciences-numeriques-et-technologie-snt-de-la-classe-de-seconde.pdf" target="_blank" rel="noopener">Projet de programme officiel (PDF, déc. 2026)</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODALE ESPACE PROFESSEUR -->
+<div class="modal-backdrop" id="teacher-modal" onclick="if(event.target===this) closeTeacherModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 style="margin:0;">Espace professeur</h2>
+      <button class="icon-btn" onclick="closeTeacherModal()" aria-label="Fermer">✕</button>
+    </div>
+    <p style="color:var(--text-muted);margin-top:0;">Outils pour la démonstration en classe et l'accompagnement pédagogique (alignés sur le projet de programme de Seconde « Intelligence artificielle et informatique », décembre 2026).</p>
+
+    <div class="lab-box">
+      <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;font-weight:700;">
+        <input type="checkbox" id="teacher-mode-toggle" onchange="toggleTeacherMode(this.checked)" />
+        Activer le mode professeur (débloque tout le lexique et affiche les corrigés Python/QCM)
+      </label>
+    </div>
+
+    <h3>Principes pédagogiques retenus</h3>
+    <ul>
+      <li><strong>Fil conducteur :</strong> les données, de leur numérisation à leur stockage et leur empreinte environnementale.</li>
+      <li><strong>Vocabulaire non anthropomorphique :</strong> un système d'IA est présenté comme un objet conçu, entraîné et déployé par des humains, jamais comme une entité qui « comprend » ou « pense ».</li>
+      <li><strong>Place de Python :</strong> lecture, exécution, modification et complétion de programmes courts (pas d'écriture autonome complète exigible).</li>
+    </ul>
+
+    <h3>Corrigés des exercices Python</h3>
+    <div id="teacher-solutions"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   DONNÉES PÉDAGOGIQUES — PROGRAMME IA & INFORMATIQUE SECONDE (DÉC. 2026)
+   ========================================================================= */
+const CHAPTERS = [
+  {
+    id: 1,
+    short: "Q1 · Données & traces",
+    title: "Question 1 — Comment le monde devient-il des données et que révèlent-elles de nous ?",
+    summary: "Codage binaire, numérisation exacte ou approchée, fichiers, métadonnées, tables de données, traces numériques et protection par le RGPD.",
+    competence: "Décrire comment une information est représentée en données et exercer ses droits sur ses données personnelles.",
+    courseHtml: `
+      <h3>1. Représenter le monde par des 0 et des 1</h3>
+      <p>Une machine ne manipule que des suites de <strong>bits</strong> (0 ou 1), regroupés en <strong>octets</strong> (8 bits). Deux situations se distinguent :</p>
+      <ul>
+        <li><strong>Codage exact (ex. texte) :</strong> chaque caractère correspond à un code précis selon une règle partagée (table d'encodage).</li>
+        <li><strong>Numérisation approchée (ex. image, son) :</strong> un capteur mesure un phénomène continu. La fidélité dépend de l'<strong>échantillonnage</strong> (nombre de mesures) et de la <strong>quantification</strong> (précision de chaque mesure). Plus la représentation est précise, plus le volume de données augmente, ce qui mène à la <strong>compression</strong> (avec ou sans perte).</li>
+      </ul>
+
+      <h3>2. Fichiers, métadonnées et tables de données</h3>
+      <p>Les données sont stockées dans des <strong>fichiers</strong> caractérisés par leur format, leur extension, leur taille et leur support. Un format peut être <strong>ouvert</strong> ou <strong>propriétaire</strong>. En plus du contenu visible, un fichier embarque des <strong>métadonnées</strong> (ex. date, modèle d'appareil, coordonnées GPS d'une photo).</p>
+      <p>Organisées en <strong>table</strong> (lignes = <em>enregistrements</em>, colonnes = <em>descripteurs</em>), les données peuvent être filtrées et triées pour faire émerger des informations cachées.</p>
+
+      <div class="callout ethics">
+        <strong>Enjeux citoyens : traces numériques et RGPD</strong>
+        L'usage d'applications laisse trois types de traces : <strong>déclarées</strong> (profil, âge), <strong>enregistrées</strong> (clics, positions GPS, horaires) et <strong>déduites</strong> par calcul (domicile, habitudes, centres d'intérêt pour la publicité ciblée). En Europe, le <strong>RGPD</strong> et la loi Informatique et libertés garantissent des droits d'accès, de rectification, d'opposition et d'effacement sur toute donnée permettant d'identifier une personne.
+      </div>
+
+      <h3>Notions exigibles & limites</h3>
+      <table class="notions-table">
+        <thead><tr><th>Notions mobilisées</th><th>Repères et limites</th></tr></thead>
+        <tbody>
+          <tr><td>Information, donnée, bit, octet</td><td>La conversion binaire ↔ décimal n'est pas exigible.</td></tr>
+          <tr><td>Codage exact / numérisation approchée</td><td>Lien entre échantillonnage, quantification, fidélité et taille.</td></tr>
+          <tr><td>Fichier, format, métadonnées, table</td><td>Enregistrements, descripteurs, filtrage et tri.</td></tr>
+          <tr><td>Traces déclarées, enregistrées, déduites ; RGPD</td><td>Exercer ses droits via les réglages ou le responsable de traitement.</td></tr>
+        </tbody>
+      </table>
+    `,
+    labType: "q1-metadata",
+    pyPrompt: "Complétez le programme ci-dessous pour filtrer la table de photos et afficher uniquement les noms des fichiers contenant une géolocalisation (gps == True) et dont la taille dépasse 2 Mo.",
+    pyStarter: `photos = [
+    {"nom": "vacances.jpg", "taille_mo": 3.4, "gps": True},
+    {"nom": "cours_tableau.png", "taille_mo": 1.2, "gps": False},
+    {"nom": "sortie_lycee.jpg", "taille_mo": 2.8, "gps": True},
+    {"nom": "avatar.jpg", "taille_mo": 0.4, "gps": True}
+]
+
+# Complétez la condition du if pour ne garder que les photos avec gps == True ET taille_mo > 2
+selection = []
+for p in photos:
+    if p["gps"] == True:  # <-- Modifiez cette ligne
+        selection.append(p["nom"])
+
+print("Photos à nettoyer avant partage :", selection)`,
+    pySolution: `photos = [
+    {"nom": "vacances.jpg", "taille_mo": 3.4, "gps": True},
+    {"nom": "cours_tableau.png", "taille_mo": 1.2, "gps": False},
+    {"nom": "sortie_lycee.jpg", "taille_mo": 2.8, "gps": True},
+    {"nom": "avatar.jpg", "taille_mo": 0.4, "gps": True}
+]
+
+selection = []
+for p in photos:
+    if p["gps"] == True and p["taille_mo"] > 2:
+        selection.append(p["nom"])
+
+print("Photos à nettoyer avant partage :", selection)`,
+    pyHint: "Utilisez l'opérateur logique « and » : if p[\"gps\"] == True and p[\"taille_mo\"] > 2:",
+    pyTest: (out) => out.includes("vacances.jpg") && out.includes("sortie_lycee.jpg") && !out.includes("avatar.jpg"),
+    quiz: [
+      {
+        q: "Quelle affirmation distingue correctement le codage d'un texte et la numérisation d'une photo ?",
+        opts: [
+          "Le codage d'un texte est exact, tandis que la numérisation d'une photo par un capteur est une approximation.",
+          "Les deux sont toujours des approximations car l'ordinateur arrondit les lettres.",
+          "Seule la photo est codée en bits ; le texte reste en lettres dans la mémoire."
+        ],
+        ans: 0,
+        exp: "Un texte associe chaque symbole à un code exact. Une photo ou un son résultent d'un échantillonnage et d'une quantification du réel : c'est une approximation."
+      },
+      {
+        q: "Une application analyse vos positions GPS nocturnes répétées pour en inférer l'adresse de votre domicile. De quel type de trace s'agit-il ?",
+        opts: [
+          "Une trace déclarée",
+          "Une trace déduite",
+          "Un format de fichier propriétaire"
+        ],
+        ans: 1,
+        exp: "Les positions ponctuelles sont enregistrées ; l'adresse du domicile calculée par croisement est une trace déduite."
+      },
+      {
+        q: "Quel droit le RGPD garantit-il à une personne sur ses données personnelles ?",
+        opts: [
+          "Uniquement le droit de consulter les algorithmes secrets de l'entreprise.",
+          "Des droits d'accès, de rectification et, sous conditions, d'opposition et d'effacement.",
+          "Aucun droit si l'application est gratuite."
+        ],
+        ans: 1,
+        exp: "La gratuité d'un service ne supprime pas la protection du RGPD : chaque citoyen dispose de droits d'accès, de rectification, d'opposition et d'effacement."
+      }
+    ]
+  },
+  {
+    id: 2,
+    short: "Q2 · Algorithmes & objectifs",
+    title: "Question 2 — Comment une machine exécute-t-elle un traitement, et qui en fixe l'objectif ?",
+    summary: "Algorithmes à règles explicites, variables, conditions, boucles, conception humaine des critères de classement et transparence.",
+    competence: "Raisonner sur un algorithme ou un programme court et identifier qui définit son objectif.",
+    courseHtml: `
+      <h3>1. Des règles explicites exécutées pas à pas</h3>
+      <p>Un <strong>algorithme</strong> est une suite finie et non ambiguë d'opérations permettant de transformer des données d'<strong>entrée</strong> en une <strong>sortie</strong>. Traduit dans un langage de programmation comme Python, il devient un <strong>programme</strong> mobilisant :</p>
+      <ul>
+        <li>des <strong>variables</strong> pour mémoriser des valeurs ;</li>
+        <li>des <strong>instructions conditionnelles</strong> (<code>si ... alors ... sinon</code>) pour décider selon une règle ;</li>
+        <li>des <strong>boucles</strong> : boucle bornée (<code>pour</code>) et boucle conditionnelle (<code>tant que</code>) pour répéter un traitement.</li>
+      </ul>
+
+      <h3>2. Qui fixe l'objectif d'un algorithme ?</h3>
+      <p>Une machine n'a pas d'intention propre : un algorithme de recommandation vidéo, de calcul d'itinéraire ou de classement de candidatures applique des <strong>critères choisis par des personnes ou des organisations</strong> (entreprises, administrations, plateformes).</p>
+
+      <div class="callout ethics">
+        <strong>Enjeux citoyens : neutralité illusoire et transparence</strong>
+        Un algorithme n'est jamais « neutre » : le choix des critères et de leurs poids reflète un objectif (maximiser le temps passé sur un écran, minimiser un temps de trajet, favoriser un critère social…). Comprendre qui fixe cet objectif permet d'exercer un regard critique sur les classements qui nous sont présentés.
+      </div>
+
+      <h3>Notions exigibles & limites</h3>
+      <table class="notions-table">
+        <thead><tr><th>Notions mobilisées</th><th>Repères et limites</th></tr></thead>
+        <tbody>
+          <tr><td>Algorithme, programme, entrée, sortie</td><td>Traitement fondé sur des règles explicites écrites lors de la conception.</td></tr>
+          <tr><td>Variable, condition, boucle « pour » et « tant que »</td><td>Lecture, prévision du déroulement, modification et complétion en Python.</td></tr>
+          <tr><td>Objectif et choix de conception</td><td>Identifier les acteurs qui définissent les critères d'un traitement.</td></tr>
+        </tbody>
+      </table>
+    `,
+    labType: "q2-algo",
+    pyPrompt: "Un algorithme classe des vidéos selon un score explicite : score = vues + 10 * partages. Modifiez la formule pour donner davantage d'importance au temps de visionnage (score = 5 * temps_sec + 20 * partages) afin d'observer comment le changement d'objectif modifie la vidéo classée n°1.",
+    pyStarter: `videos = [
+    {"titre": "Tuto Python 3 min", "vues": 1200, "partages": 80, "temps_sec": 170},
+    {"titre": "Buzz choc 10 sec", "vues": 5000, "partages": 40, "temps_sec": 9},
+    {"titre": "Documentaire climat", "vues": 900, "partages": 110, "temps_sec": 420}
+]
+
+meilleur_titre = ""
+meilleur_score = -1
+
+for v in videos:
+    score = v["vues"] + 10 * v["partages"]  # <-- Modifiez cette règle de calcul
+    print(v["titre"], "-> score :", score)
+    if score > meilleur_score:
+        meilleur_score = score
+        meilleur_titre = v["titre"]
+
+print("Vidéo mise en avant :", meilleur_titre)`,
+    pySolution: `videos = [
+    {"titre": "Tuto Python 3 min", "vues": 1200, "partages": 80, "temps_sec": 170},
+    {"titre": "Buzz choc 10 sec", "vues": 5000, "partages": 40, "temps_sec": 9},
+    {"titre": "Documentaire climat", "vues": 900, "partages": 110, "temps_sec": 420}
+]
+
+meilleur_titre = ""
+meilleur_score = -1
+
+for v in videos:
+    score = 5 * v["temps_sec"] + 20 * v["partages"]
+    print(v["titre"], "-> score :", score)
+    if score > meilleur_score:
+        meilleur_score = score
+        meilleur_titre = v["titre"]
+
+print("Vidéo mise en avant :", meilleur_titre)`,
+    pyHint: "Remplacez la ligne du calcul de score par : score = 5 * v[\"temps_sec\"] + 20 * v[\"partages\"]",
+    pyTest: (out) => out.includes("Vidéo mise en avant : Documentaire climat"),
+    quiz: [
+      {
+        q: "Qu'est-ce qui caractérise un algorithme classique (étudié dans la question 2) ?",
+        opts: [
+          "Il applique des règles explicites définies lors de sa conception par des humains.",
+          "Il invente ses propres objectifs selon ses émotions.",
+          "Il ne nécessite aucune donnée d'entrée."
+        ],
+        ans: 0,
+        exp: "Dans un traitement informatique classique, chaque règle de décision est explicitement conçue et programmée par des humains."
+      },
+      {
+        q: "Quand utilise-t-on plutôt une boucle « tant que » qu'une boucle « pour » ?",
+        opts: [
+          "Quand on ne connaît pas à l'avance le nombre exact de répétitions nécessaires.",
+          "Uniquement pour afficher du texte.",
+          "Les deux boucles sont interdites en Python."
+        ],
+        ans: 0,
+        exp: "La boucle « tant que » répète un bloc tant qu'une condition reste vraie, lorsque le nombre d'itérations dépend du déroulement."
+      },
+      {
+        q: "Pourquoi deux moteurs de recherche ou applications d'itinéraires peuvent-ils proposer des classements différents ?",
+        opts: [
+          "Parce que leurs concepteurs ont fixé des critères et des objectifs différents.",
+          "Parce que les ordinateurs font des erreurs aléatoires de calcul.",
+          "Parce qu'Internet ne contient pas les mêmes données selon la marque du téléphone."
+        ],
+        ans: 0,
+        exp: "Le classement reflète les choix de conception et les pondérations fixés par l'organisation qui développe l'application."
+      }
+    ]
+  },
+  {
+    id: 3,
+    short: "Q3 · IA prédictive",
+    title: "Question 3 — Comment un système d'IA est-il entraîné à partir de données, et quelle confiance lui accorder ?",
+    summary: "Apprentissage automatique, paramètres ajustés sur un jeu d'entraînement étiqueté, évaluation sur jeu de test, biais et limites.",
+    competence: "Expliquer le fonctionnement d'un modèle d'IA prédictive, identifier ses biais et évaluer la confiance à accorder à ses sorties.",
+    courseHtml: `
+      <h3>1. Des règles écrites aux paramètres appris</h3>
+      <p>Pour certaines tâches (reconnaître un message indésirable, classer une image médicale), il est trop complexe d'écrire toutes les règles à la main. Un système d'<strong>IA prédictive</strong> fondé sur l'<strong>apprentissage automatique</strong> utilise un <strong>modèle</strong> (par exemple un <strong>réseau de neurones</strong>) dont les <strong>paramètres</strong> numériques sont ajustés automatiquement à partir d'exemples.</p>
+      <ul>
+        <li><strong>Jeu d'entraînement :</strong> ensemble de données associées à une réponse attendue appelée <strong>étiquette</strong> (le plus souvent attribuée par des humains).</li>
+        <li><strong>Jeu de test :</strong> ensemble de données nouvelles, jamais vues pendant l'entraînement, servant à mesurer la qualité réelle du modèle.</li>
+        <li><strong>Surapprentissage :</strong> un modèle qui mémorise trop fidèlement son jeu d'entraînement échoue à généraliser sur le jeu de test.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Éviter l'anthropomorphisme</strong>
+        Un système d'IA ne « comprend » pas et ne « sait » rien : c'est un objet technique conçu, entraîné et déployé par des personnes, qui calcule une sortie statistique à partir de données d'entrée.
+      </div>
+
+      <div class="callout ethics">
+        <strong>Enjeux citoyens : biais et confiance mesurée</strong>
+        Si le jeu d'entraînement est incomplet, déséquilibré ou reflète des stéréotypes humains présents dans les étiquettes, le modèle reproduit et amplifie ces <strong>biais</strong>. Un taux de réussite global élevé peut masquer des erreurs graves (faux positifs, faux négatifs) sur certains groupes.
+      </div>
+
+      <h3>Notions exigibles & limites</h3>
+      <table class="notions-table">
+        <thead><tr><th>Notions mobilisées</th><th>Repères et limites</th></tr></thead>
+        <tbody>
+          <tr><td>Système d'IA, IA prédictive, modèle, paramètres</td><td>Distinction entre règles explicites (Q2) et paramètres ajustés par entraînement (Q3).</td></tr>
+          <tr><td>Étiquette, jeu d'entraînement, jeu de test</td><td>Nécessité de séparer entraînement et test pour évaluer la généralisation.</td></tr>
+          <tr><td>Réseau de neurones, biais, surapprentissage</td><td>Approche conceptuelle sans formalisme mathématique avancé.</td></tr>
+        </tbody>
+      </table>
+    `,
+    labType: "q3-bias",
+    pyPrompt: "Complétez la fonction d'évaluation sur un jeu de test de messages (spam / normal) pour compter les bonnes prédictions et afficher le taux de réussite en pourcentage.",
+    pyStarter: `# Chaque paire contient (étiquette_réelle, prédiction_du_modèle)
+jeu_de_test = [
+    ("spam", "spam"),
+    ("normal", "normal"),
+    ("spam", "normal"),
+    ("normal", "normal"),
+    ("normal", "spam"),
+    ("spam", "spam"),
+    ("normal", "normal"),
+    ("spam", "spam")
+]
+
+bonnes = 0
+for reel, predit in jeu_de_test:
+    # Complétez la condition pour incrémenter 'bonnes' quand le modèle a juste
+    if reel == "":  # <-- Modifiez cette ligne
+        bonnes = bonnes + 1
+
+taux = (bonnes / len(jeu_de_test)) * 100
+print("Bonnes prédictions :", bonnes, "/", len(jeu_de_test))
+print("Taux de réussite :", taux, "%")`,
+    pySolution: `jeu_de_test = [
+    ("spam", "spam"),
+    ("normal", "normal"),
+    ("spam", "normal"),
+    ("normal", "normal"),
+    ("normal", "spam"),
+    ("spam", "spam"),
+    ("normal", "normal"),
+    ("spam", "spam")
+]
+
+bonnes = 0
+for reel, predit in jeu_de_test:
+    if reel == predit:
+        bonnes = bonnes + 1
+
+taux = (bonnes / len(jeu_de_test)) * 100
+print("Bonnes prédictions :", bonnes, "/", len(jeu_de_test))
+print("Taux de réussite :", taux, "%")`,
+    pyHint: "Comparez les deux variables de la boucle : if reel == predit:",
+    pyTest: (out) => out.includes("6 / 8") && out.includes("75"),
+    quiz: [
+      {
+        q: "Pourquoi évalue-t-on un modèle d'IA sur un jeu de test distinct du jeu d'entraînement ?",
+        opts: [
+          "Pour vérifier qu'il généralise correctement sur des données nouvelles et ne fait pas de surapprentissage.",
+          "Pour économiser de la mémoire vive sur l'ordinateur.",
+          "Parce que le jeu d'entraînement ne contient pas d'étiquettes."
+        ],
+        ans: 0,
+        exp: "Un modèle évalué sur ses propres données d'entraînement peut sembler parfait simplement en les ayant mémorisées (surapprentissage)."
+      },
+      {
+        q: "D'où proviennent le plus souvent les biais d'un système d'IA prédictive ?",
+        opts: [
+          "D'une volonté propre de la machine.",
+          "Des données d'entraînement (déséquilibrées, incomplètes) et des choix humains d'étiquetage ou de conception.",
+          "D'une connexion Wi-Fi trop lente."
+        ],
+        ans: 1,
+        exp: "Les paramètres étant ajustés à partir des données et de leurs étiquettes, tout biais présent dans le jeu de données est appris par le modèle."
+      },
+      {
+        q: "Quelle formulation décrit rigoureusement un système d'IA (sans anthropomorphisme) ?",
+        opts: [
+          "Le système réfléchit puis comprend le sens du document.",
+          "Le système traite des données d'entrée avec ses paramètres entraînés pour calculer une sortie.",
+          "Le système décide librement de ses propres règles."
+        ],
+        ans: 1,
+        exp: "Le programme insiste sur une description scientifique non anthropomorphique : un système d'IA calcule une sortie à partir de données."
+      }
+    ]
+  },
+  {
+    id: 4,
+    short: "Q4 · IA générative",
+    title: "Question 4 — Comment un système d'IA générative produit-il des contenus, et quels en sont les enjeux ?",
+    summary: "Jeton (token), génération jeton par jeton par vraisemblance, prompt et system prompt, hallucinations, esprit critique et propriété intellectuelle.",
+    competence: "Expliquer le principe probabiliste de l'IA générative et adopter un usage critique et responsable.",
+    courseHtml: `
+      <h3>1. Produire du texte jeton par jeton selon la vraisemblance</h3>
+      <p>Un grand modèle de langage découpe les textes en unités élémentaires appelées <strong>jetons</strong> (<em>tokens</em> : mots, fragments de mots ou ponctuation). À partir d'un contexte d'entrée, il calcule une probabilité pour chaque jeton suivant possible et sélectionne un jeton parmi les plus probables, puis recommence : c'est la <strong>génération jeton par jeton</strong>.</p>
+      <p>Le texte produit vise la <strong>vraisemblance</strong> linguistique (ce qui ressemble le plus aux textes d'entraînement), et non la vérité factuelle.</p>
+
+      <h3>2. Prompt et system prompt</h3>
+      <p>L'utilisateur guide la sortie par une instruction appelée <strong>prompt</strong>. Avant même ce prompt, les concepteurs de l'application ajoutent un <strong>system prompt</strong> (instructions cachées qui cadrent le ton, la langue ou les garde-fous). Contrairement à l'entraînement, ces instructions orientent la génération <em>sans modifier les paramètres internes</em> du modèle.</p>
+
+      <div class="callout ethics">
+        <strong>Enjeux citoyens : hallucinations, désinformation et droit d'auteur</strong>
+        Parce qu'un modèle génère des suites vraisemblables sans accès direct au réel, il peut produire des affirmations fausses présentées avec assurance (<strong>hallucinations</strong>). L'IA générative facilite aussi la création d'images/vidéos trompeuses (hypertrucages) et soulève des questions de <strong>droit d'auteur</strong> sur les œuvres utilisées pour l'entraînement. Tout résultat doit être vérifié par des sources fiables.
+      </div>
+
+      <h3>Notions exigibles & limites</h3>
+      <table class="notions-table">
+        <thead><tr><th>Notions mobilisées</th><th>Repères et limites</th></tr></thead>
+        <tbody>
+          <tr><td>IA générative, jeton (token), génération jeton par jeton</td><td>Principe probabiliste ; architecture détaillée des Transformers hors programme.</td></tr>
+          <tr><td>Vraisemblance, erreur / hallucination</td><td>Distinguer plausibilité de forme et exactitude des faits.</td></tr>
+          <tr><td>Prompt, system prompt</td><td>Orienter une sortie sans modifier les paramètres du modèle.</td></tr>
+        </tbody>
+      </table>
+    `,
+    labType: "q4-tokens",
+    pyPrompt: "Ce mini-simulateur choisit le jeton suivant le plus vraisemblable (ou par tirage pondéré). Complétez la fonction pour trouver et afficher le jeton ayant la probabilité la plus élevée (mode déterministe).",
+    pyStarter: `candidats = [
+    ("données", 0.58),
+    ("nuages", 0.14),
+    ("algorithmes", 0.23),
+    ("bananes", 0.05)
+]
+
+meilleur_jeton = ""
+meilleure_proba = 0.0
+
+for jeton, proba in candidats:
+    # Complétez la condition pour conserver le jeton le plus probable
+    if proba < meilleure_proba:  # <-- Corrigez l'opérateur de comparaison
+        meilleure_proba = proba
+        meilleur_jeton = jeton
+
+print("Contexte : Le programme étudie le parcours des ...")
+print("Jeton le plus vraisemblable :", meilleur_jeton, f"({int(meilleure_proba*100)}%)")`,
+    pySolution: `candidats = [
+    ("données", 0.58),
+    ("nuages", 0.14),
+    ("algorithmes", 0.23),
+    ("bananes", 0.05)
+]
+
+meilleur_jeton = ""
+meilleure_proba = 0.0
+
+for jeton, proba in candidats:
+    if proba > meilleure_proba:
+        meilleure_proba = proba
+        meilleur_jeton = jeton
+
+print("Contexte : Le programme étudie le parcours des ...")
+print("Jeton le plus vraisemblable :", meilleur_jeton, f"({int(meilleure_proba*100)}%)")`,
+    pyHint: "Pour chercher un maximum, remplacez < par > : if proba > meilleure_proba:",
+    pyTest: (out) => out.includes("données") && out.includes("58%"),
+    quiz: [
+      {
+        q: "Pourquoi une IA générative peut-elle affirmer une date historique fausse sur un ton très convaincant ?",
+        opts: [
+          "Parce qu'elle génère des jetons selon leur vraisemblance statistique, sans vérifier la vérité factuelle.",
+          "Parce qu'elle cherche volontairement à tromper les lycéens.",
+          "Parce qu'elle ne sait pas lire les chiffres."
+        ],
+        ans: 0,
+        exp: "La génération jeton par jeton optimise la plausibilité du texte produit, pas sa véracité : d'où le risque d'hallucination."
+      },
+      {
+        q: "Quelle différence existe-t-il entre le prompt (ou system prompt) et l'entraînement du modèle ?",
+        opts: [
+          "Le prompt modifie définitivement les paramètres du réseau de neurones.",
+          "Le prompt oriente la génération en cours sans modifier les paramètres entraînés du modèle.",
+          "Il n'y a aucune différence."
+        ],
+        ans: 1,
+        exp: "Les instructions (prompt / system prompt) agissent uniquement sur le contexte d'entrée lors de la génération."
+      },
+      {
+        q: "Face à un texte produit par une IA générative pour un travail scolaire, quelle est la démarche responsable ?",
+        opts: [
+          "Le copier tel quel car les modèles récents ne font plus d'erreurs.",
+          "Vérifier les faits à l'aide de sources fiables, garder son esprit critique et respecter les consignes d'usage.",
+          "Ne jamais l'analyser mais changer deux adjectifs."
+        ],
+        ans: 1,
+        exp: "La vérification croisée et l'usage transparent sont essentiels face aux risques d'erreurs, de biais et de plagiat."
+      }
+    ]
+  },
+  {
+    id: 5,
+    short: "Q5 · Infrastructures & écologie",
+    title: "Question 5 — Que faut-il pour traiter, transmettre et stocker de grands volumes de données, et quels en sont les impacts environnementaux ?",
+    summary: "Réseaux, adresses IP, paquets, cloud et centres de données physiques, cybersécurité (chiffrement), souveraineté numérique et empreinte environnementale.",
+    competence: "Estimer des ordres de grandeur (volumes, empreinte carbone), sécuriser ses échanges et raisonner sur la souveraineté numérique.",
+    courseHtml: `
+      <h3>1. Le « nuage » est une infrastructure bien matérielle</h3>
+      <p>Une donnée stockée « dans le <strong>nuage</strong> (<em>cloud</em>) » réside en réalité sur des serveurs situés dans des <strong>centres de données</strong> (<em>datacenters</em>), reliés par des câbles terrestres et sous-marins. Pour circuler sur Internet, les données sont découpées en <strong>paquets</strong> acheminés de routeur en routeur grâce aux <strong>adresses IP</strong>.</p>
+
+      <h3>2. Cybersécurité et souveraineté numérique</h3>
+      <p>Comme les paquets traversent de nombreux équipements intermédiaires, le <strong>chiffrement des flux</strong> (ex. HTTPS) et le <strong>chiffrement des données</strong> stockées sont indispensables pour préserver la confidentialité. La localisation géographique des serveurs et la nationalité des acteurs qui les contrôlent posent un enjeu majeur de <strong>souveraineté numérique</strong> (lois applicables, dépendance technologique).</p>
+
+      <div class="callout ethics">
+        <strong>Enjeux environnementaux : fabrication, énergie et eau</strong>
+        L'empreinte environnementale du numérique provient en grande partie de la <strong>fabrication des terminaux</strong> (extraction de métaux, émissions de CO₂), puis de l'électricité et de l'eau nécessaires au fonctionnement et au refroidissement des centres de données, amplifiés par l'entraînement et l'usage massif des modèles d'IA. Allonger la durée de vie des appareils et ajuster ses usages à leur utilité réelle sont les leviers clés de la <strong>sobriété numérique</strong>.
+      </div>
+
+      <h3>Notions exigibles & limites</h3>
+      <table class="notions-table">
+        <thead><tr><th>Notions mobilisées</th><th>Repères et limites</th></tr></thead>
+        <tbody>
+          <tr><td>Réseau local, adresse IP, paquet, routage</td><td>Principe d'acheminement ; les protocoles détaillés de routage ne sont pas étudiés.</td></tr>
+          <tr><td>Nuage (cloud), centre de données, souveraineté numérique</td><td>Matérialité des infrastructures et enjeux juridiques/géopolitiques.</td></tr>
+          <tr><td>Cybersécurité : chiffrement des données et des flux</td><td>Protection des comptes et des échanges.</td></tr>
+          <tr><td>Empreinte environnementale, empreinte carbone</td><td>Comparer des ordres de grandeur (fabrication vs usage, streaming, requêtes IA).</td></tr>
+        </tbody>
+      </table>
+    `,
+    labType: "q5-eco",
+    pyPrompt: "Complétez le programme pour calculer l'empreinte carbone annuelle (en kg de CO2e) d'un smartphone amorti sur plusieurs années, en ajoutant la fabrication (70 kg) et l'usage annuel (4 kg/an), puis en divisant le total par le nombre d'années d'utilisation.",
+    pyStarter: `fabrication_kg = 70
+usage_annuel_kg = 4
+
+for duree_ans in [2, 4, 6]:
+    # Calculez le coût carbone total sur 'duree_ans' puis divisez par 'duree_ans'
+    par_an = fabrication_kg  # <-- Modifiez cette ligne
+    print(f"Gardé {duree_ans} ans -> {par_an:.1f} kg CO2e / an")`,
+    pySolution: `fabrication_kg = 70
+usage_annuel_kg = 4
+
+for duree_ans in [2, 4, 6]:
+    par_an = (fabrication_kg + usage_annuel_kg * duree_ans) / duree_ans
+    print(f"Gardé {duree_ans} ans -> {par_an:.1f} kg CO2e / an")`,
+    pyHint: "Formule : par_an = (fabrication_kg + usage_annuel_kg * duree_ans) / duree_ans",
+    pyTest: (out) => out.includes("39.0") && out.includes("21.5") && out.includes("15.7"),
+    quiz: [
+      {
+        q: "Où se trouvent réellement des fichiers enregistrés « dans le cloud » ?",
+        opts: [
+          "Dans l'atmosphère, transmis par satellite uniquement.",
+          "Sur des disques de serveurs physiques hébergés dans des centres de données, souvent en plusieurs copies.",
+          "Uniquement dans la mémoire interne du téléphone."
+        ],
+        ans: 1,
+        exp: "Le cloud repose sur des centres de données physiques consommateurs d'électricité, de matériaux et d'eau, soumis aux lois du pays où ils sont situés."
+      },
+      {
+        q: "Quel geste a généralement le plus fort impact pour réduire son empreinte carbone numérique personnelle ?",
+        opts: [
+          "Vider sa corbeille de mails une fois par mois.",
+          "Allonger la durée de vie de ses équipements (smartphone, ordinateur) avant de les remplacer.",
+          "Passer son écran en mode lumineux."
+        ],
+        ans: 1,
+        exp: "La phase de fabrication des terminaux représente l'essentiel de l'empreinte carbone individuelle du numérique."
+      },
+      {
+        q: "À quoi sert le chiffrement des flux sur Internet ?",
+        opts: [
+          "À rendre illisibles les paquets de données pour tout équipement intermédiaire qui les intercepterait.",
+          "À supprimer automatiquement les publicités.",
+          "À compresser les vidéos en meilleure qualité."
+        ],
+        ans: 0,
+        exp: "Le chiffrement garantit que seuls l'émetteur et le destinataire légitime peuvent lire le contenu des échanges."
+      }
+    ]
+  }
+];
+
+const LEXIQUE = [
+  { id: "bit", q: 1, term: "Bit & Octet", def: "Un bit est l'unité élémentaire d'information (0 ou 1). Un octet est un groupe de 8 bits." },
+  { id: "numerisation", q: 1, term: "Numérisation (échantillonnage & quantification)", def: "Transformation d'une information continue (son, image) en données numériques approchées via des mesures discrètes." },
+  { id: "metadonnees", q: 1, term: "Métadonnées", def: "Données décrivant d'autres données (ex. date, appareil, coordonnées GPS associées à une photographie)." },
+  { id: "table", q: 1, term: "Table de données", def: "Organisation structurée en lignes (enregistrements) et colonnes (descripteurs) permettant le filtrage et le tri." },
+  { id: "traces", q: 1, term: "Traces (déclarées, enregistrées, déduites)", def: "Informations laissées lors de l'usage d'une application : saisies par l'utilisateur, captées par le service ou calculées par croisement." },
+  { id: "rgpd", q: 1, term: "RGPD", def: "Règlement général sur la protection des données : cadre européen conférant des droits d'accès, rectification, opposition et effacement." },
+  { id: "algo", q: 2, term: "Algorithme à règles explicites", def: "Suite finie d'instructions précises, conçues par des humains pour transformer des entrées en sorties selon un objectif fixé." },
+  { id: "boucle", q: 2, term: "Boucle « pour » / « tant que »", def: "Structure de répétition bornée (« pour ») ou soumise à une condition (« tant que ») dans un programme." },
+  { id: "objectif", q: 2, term: "Objectif de conception", def: "Finalité choisie par une personne ou organisation (ex. engagement, pertinence, coût) qui oriente les critères d'un algorithme." },
+  { id: "ia-pred", q: 3, term: "IA prédictive", def: "Système d'apprentissage automatique dont les paramètres sont ajustés sur des données pour classer ou prédire une sortie." },
+  { id: "etiquette", q: 3, term: "Étiquette", def: "Réponse attendue associée à un exemple du jeu d'entraînement, généralement attribuée par des humains." },
+  { id: "test-train", q: 3, term: "Jeu d'entraînement / Jeu de test", def: "Séparation indispensable des données : l'entraînement ajuste les paramètres, le test mesure la capacité à généraliser." },
+  { id: "surapprentissage", q: 3, term: "Surapprentissage", def: "Situation où un modèle mémorise les particularités du jeu d'entraînement et perd en fiabilité sur de nouvelles données." },
+  { id: "biais", q: 3, term: "Biais d'un système d'IA", def: "Distorsion systématique des sorties héritée de données incomplètes, déséquilibrées ou d'étiquetages humains partiaux." },
+  { id: "jeton", q: 4, term: "Jeton (token)", def: "Unité textuelle élémentaire (mot ou fragment de mot) manipulée par un modèle de langage lors de la génération." },
+  { id: "vraisemblance", q: 4, term: "Vraisemblance", def: "Probabilité qu'un jeton prolonge de façon plausible le contexte d'entrée ; elle ne garantit pas la vérité factuelle." },
+  { id: "prompt", q: 4, term: "Prompt & System prompt", def: "Instructions textuelles (utilisateur ou concepteur) qui orientent la sortie d'une IA générative sans modifier ses paramètres." },
+  { id: "hallucination", q: 4, term: "Hallucination", def: "Production par une IA générative d'un contenu faux ou inventé, présenté sous une forme linguistiquement vraisemblable." },
+  { id: "paquet", q: 5, term: "Paquet & Adresse IP", def: "Bloc de données acheminé sur Internet vers sa destination identifiée par une adresse IP via des routeurs." },
+  { id: "cloud", q: 5, term: "Nuage (cloud) & Centre de données", def: "Infrastructures physiques distantes stockant et traitant les données, consommatrices d'énergie et d'eau." },
+  { id: "chiffrement", q: 5, term: "Chiffrement (données & flux)", def: "Procédé rendant les données illisibles sans clé adaptée afin d'assurer la confidentialité du stockage et des échanges." },
+  { id: "souverainete", q: 5, term: "Souveraineté numérique", def: "Capacité d'un État ou d'une organisation à maîtriser ses infrastructures, ses données et le cadre juridique qui s'y applique." },
+  { id: "empreinte", q: 5, term: "Empreinte carbone numérique", def: "Émissions de gaz à effet de serre liées au cycle de vie du numérique (fabrication des terminaux, réseaux, centres de données)." }
+];
+
+const COMPETENCES = [
+  "Décrire et représenter une information, un traitement ou un système (donnée, algorithme, modèle, réseau).",
+  "Raisonner sur un algorithme ou un programme court, en prévoyant son déroulement et l'effet d'une modification.",
+  "Estimer et comparer des ordres de grandeur : taille de données, nombre d'opérations, empreinte environnementale.",
+  "Construire un regard critique sur une application numérique ou un système d'IA (fonctionnement, biais, confiance).",
+  "Agir de façon responsable : protéger ses données et comptes, exercer ses droits, choisir un usage sobre et éclairé."
+];
+
+const SANDBOX_PRESETS = {
+  q1: CHAPTERS[0].pySolution,
+  q2: CHAPTERS[1].pySolution,
+  q3: CHAPTERS[2].pySolution,
+  q4: `import random
+
+# Simulation de génération jeton par jeton (tirage pondéré par vraisemblance)
+transitions = {
+    "Le": [("modèle", 0.6), ("réseau", 0.3), ("chat", 0.1)],
+    "modèle": [("calcule", 0.7), ("prédit", 0.3)],
+    "réseau": [("transmet", 0.8), ("chiffre", 0.2)],
+    "chat": [("dort", 1.0)],
+    "calcule": [("des", 1.0)],
+    "prédit": [("des", 1.0)],
+    "transmet": [("des", 1.0)],
+    "chiffre": [("des", 1.0)],
+    "des": [("jetons.", 0.5), ("paquets.", 0.5)]
+}
+
+mot = "Le"
+phrase = [mot]
+while mot in transitions:
+    choix = [m for m, p in transitions[mot]]
+    poids = [p for m, p in transitions[mot]]
+    mot = random.choices(choix, weights=poids, k=1)[0]
+    phrase.append(mot)
+
+print("Texte généré :", " ".join(phrase))`,
+  q5: CHAPTERS[4].pySolution
+};
+
+/* =========================================================================
+   ÉTAT & PERSISTANCE LOCALE (localStorage uniquement)
+   ========================================================================= */
+const STORAGE_KEY = "synapse_ia_info_2nde_v1";
+
+function defaultState() {
+  return {
+    theme: "light",
+    streak: 1,
+    lastVisit: new Date().toISOString().slice(0, 10),
+    teacherMode: false,
+    chapters: {
+      1: { course: false, code: false, quiz: false },
+      2: { course: false, code: false, quiz: false },
+      3: { course: false, code: false, quiz: false },
+      4: { course: false, code: false, quiz: false },
+      5: { course: false, code: false, quiz: false }
+    },
+    masteredTerms: []
+  };
+}
+
+let state = loadState();
+let currentChapterId = null;
+let currentLessonTab = "cours";
+let lexMode = "list";
+let flashIndex = 0;
+let flashFlipped = false;
+let pyodideInstance = null;
+let pyodideLoading = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(defaultState(), parsed);
+    // Mise à jour de la série quotidienne
+    const today = new Date().toISOString().slice(0, 10);
+    if (merged.lastVisit !== today) {
+      const prev = new Date(merged.lastVisit);
+      const now = new Date(today);
+      const diffDays = Math.round((now - prev) / 86400000);
+      merged.streak = (diffDays === 1) ? (merged.streak + 1) : 1;
+      merged.lastVisit = today;
+    }
+    return merged;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateHeaderStats();
+}
+
+function updateHeaderStats() {
+  const s = state.streak;
+  document.getElementById("streak-display").textContent = `${s} jour${s > 1 ? "s" : ""} d'affilée`;
+  document.documentElement.setAttribute("data-theme", state.theme);
+  const chk = document.getElementById("teacher-mode-toggle");
+  if (chk) chk.checked = !!state.teacherMode;
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "light" ? "dark" : "light";
+  saveState();
+}
+
+/* =========================================================================
+   NAVIGATION
+   ========================================================================= */
+function switchView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll("nav.main-nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  document.getElementById("nav-" + name).classList.add("active");
+
+  if (name === "parcours") {
+    closeLesson();
+    renderParcours();
+  } else if (name === "lexique") {
+    renderLexique();
+  } else if (name === "profil") {
+    renderProfil();
+  }
+}
+
+/* =========================================================================
+   PARCOURS & CHAPITRES
+   ========================================================================= */
+function isChapterDone(id) {
+  const c = state.chapters[id];
+  return c && c.quiz;
+}
+
+function renderParcours() {
+  const doneCount = CHAPTERS.filter(ch => isChapterDone(ch.id)).length;
+  document.getElementById("global-progress-fill").style.width = `${(doneCount / CHAPTERS.length) * 100}%`;
+  document.getElementById("global-progress-text").textContent = `${doneCount} / ${CHAPTERS.length} questions validées`;
+
+  const grid = document.getElementById("chapters-grid");
+  grid.innerHTML = CHAPTERS.map(ch => {
+    const st = state.chapters[ch.id];
+    const done = st.quiz;
+    const started = !done && (st.course || st.code);
+    const chipText = done ? "Validée ✓" : (started ? "En cours" : "À découvrir");
+    const chipClass = done ? "done" : (started ? "started" : "");
+    return `
+      <article class="chapter-card ${done ? "done" : ""}" onclick="openLesson(${ch.id})">
+        <div class="card-top">
+          <span class="q-num">${ch.short}</span>
+          <span class="status-chip ${chipClass}">${chipText}</span>
+        </div>
+        <h2>${ch.title}</h2>
+        <p>${ch.summary}</p>
+        <div class="card-steps">
+          <span class="mini-step ${st.course ? "ok" : ""}">Cours ${st.course ? "✓" : ""}</span>
+          <span class="mini-step ${st.code ? "ok" : ""}">Python ${st.code ? "✓" : ""}</span>
+          <span class="mini-step ${st.quiz ? "ok" : ""}">Quiz ${st.quiz ? "✓" : ""}</span>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function openLesson(id, tab = "cours") {
+  currentChapterId = id;
+  currentLessonTab = tab;
+  document.getElementById("parcours-home").style.display = "none";
+  document.getElementById("lesson-detail").style.display = "block";
+  renderLesson();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeLesson() {
+  currentChapterId = null;
+  document.getElementById("lesson-detail").style.display = "none";
+  document.getElementById("parcours-home").style.display = "block";
+  renderParcours();
+}
+
+function renderLesson() {
+  const ch = CHAPTERS.find(c => c.id === currentChapterId);
+  if (!ch) return;
+  const st = state.chapters[ch.id];
+
+  const shell = document.getElementById("lesson-shell");
+  shell.innerHTML = `
+    <span class="hero-tag">${ch.short}</span>
+    <h1 style="margin:0.2rem 0 0.4rem;font-size:1.45rem;">${ch.title}</h1>
+    <p style="margin:0;color:var(--text-muted);font-size:0.93rem;">${ch.competence}</p>
+
+    <div class="lesson-tabs">
+      <button class="lesson-tab ${currentLessonTab === "cours" ? "active" : ""}" onclick="setLessonTab('cours')">1. Cours & Simulateur</button>
+      <button class="lesson-tab ${currentLessonTab === "python" ? "active" : ""}" onclick="setLessonTab('python')">2. Exercice Python ${st.code ? "✓" : ""}</button>
+      <button class="lesson-tab ${currentLessonTab === "quiz" ? "active" : ""}" onclick="setLessonTab('quiz')">3. Quiz de validation ${st.quiz ? "✓" : ""}</button>
+    </div>
+
+    <div id="lesson-body"></div>
+  `;
+
+  const body = document.getElementById("lesson-body");
+  if (currentLessonTab === "cours") {
+    body.innerHTML = ch.courseHtml + renderInteractiveLab(ch.labType) + `
+      <div style="margin-top:1.4rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.7rem;">
+        <button class="btn ${st.course ? "success" : ""}" onclick="markCourseRead(${ch.id})">
+          ${st.course ? "Cours lu ✓" : "Marquer le cours comme lu"}
+        </button>
+        <button class="btn secondary" onclick="setLessonTab('python')">Passer à l'exercice Python →</button>
+      </div>
+    `;
+    initInteractiveLab(ch.labType);
+  } else if (currentLessonTab === "python") {
+    body.innerHTML = `
+      <p><strong>Consigne :</strong> ${ch.pyPrompt}</p>
+      <div class="editor-wrap">
+        <div class="editor-head">
+          <span>exercice_q${ch.id}.py</span>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="btn secondary" onclick="showHint()">Indice</button>
+            <button class="btn secondary" onclick="resetLessonCode()">Réinitialiser</button>
+            ${state.teacherMode ? `<button class="btn secondary" onclick="fillSolution()">Corrigé (Prof)</button>` : ""}
+            <button class="btn" onclick="runLessonPython()">▶ Exécuter & vérifier</button>
+          </div>
+        </div>
+        <textarea id="lesson-code" class="code-area" spellcheck="false"></textarea>
+        <div id="lesson-console" class="console-out">Prêt. Cliquez sur « Exécuter & vérifier ».</div>
+      </div>
+      <div id="lesson-hint" class="callout" style="display:none;"><strong>Indice</strong>${ch.pyHint}</div>
+      <div id="lesson-py-status"></div>
+    `;
+    document.getElementById("lesson-code").value = ch.pyStarter;
+  } else if (currentLessonTab === "quiz") {
+    body.innerHTML = `
+      <p style="color:var(--text-muted);">Répondez aux 3 questions pour valider le chapitre et débloquer ses notions dans le <strong>Lexique</strong>.</p>
+      <div id="quiz-container">
+        ${ch.quiz.map((item, idx) => `
+          <div class="quiz-item" data-qidx="${idx}">
+            <p class="quiz-q">${idx + 1}. ${item.q}</p>
+            <div class="quiz-options">
+              ${item.opts.map((opt, oidx) => `
+                <button class="quiz-opt" data-oidx="${oidx}" onclick="selectQuizOpt(${idx}, ${oidx})">${opt}</button>
+              `).join("")}
+            </div>
+            <div class="quiz-feedback" id="qfb-${idx}">${state.teacherMode ? `<em>Réponse attendue (mode prof) : option ${item.ans + 1}.</em>` : ""}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div style="display:flex;gap:0.7rem;align-items:center;flex-wrap:wrap;">
+        <button class="btn" onclick="checkQuiz(${ch.id})">Valider mes réponses</button>
+        <span id="quiz-result" style="font-weight:700;"></span>
+      </div>
+    `;
+  }
+}
+
+function setLessonTab(tab) {
+  currentLessonTab = tab;
+  renderLesson();
+}
+
+function markCourseRead(id) {
+  state.chapters[id].course = true;
+  saveState();
+  renderLesson();
+}
+
+/* =========================================================================
+   SIMULATEURS INTERACTIFS INTÉGRÉS (UN PAR QUESTION)
+   ========================================================================= */
+function renderInteractiveLab(type) {
+  if (type === "q1-metadata") {
+    return `
+      <div class="lab-box">
+        <h3>Simulateur — Qualité de numérisation & taille d'une image</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-top:0;">Observez l'effet de l'échantillonnage (définition en pixels) et de la quantification (bits par pixel) sur la taille brute d'une image.</p>
+        <div class="lab-controls">
+          <label>Définition : <span id="q1-res-lbl"></span>
+            <input type="range" id="q1-res" min="1" max="4" value="2" oninput="updateLabQ1()" />
+          </label>
+          <label>Profondeur couleur : <span id="q1-bpp-lbl"></span>
+            <input type="range" id="q1-bpp" min="1" max="3" value="3" oninput="updateLabQ1()" />
+          </label>
+        </div>
+        <div id="q1-out" class="callout" style="margin-bottom:0;"></div>
+      </div>
+    `;
+  }
+  if (type === "q2-algo") {
+    return `
+      <div class="lab-box">
+        <h3>Simulateur — Influence des critères choisis par le concepteur</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-top:0;">Ajustez le poids accordé au clic rapide vs la durée d'écoute pour voir quel contenu l'algorithme place en tête.</p>
+        <div class="lab-controls">
+          <label>Poids des clics : <span id="q2-w1-lbl"></span>
+            <input type="range" id="q2-w1" min="0" max="10" value="8" oninput="updateLabQ2()" />
+          </label>
+          <label>Poids de la durée d'écoute : <span id="q2-w2-lbl"></span>
+            <input type="range" id="q2-w2" min="0" max="10" value="2" oninput="updateLabQ2()" />
+          </label>
+        </div>
+        <div id="q2-out"></div>
+      </div>
+    `;
+  }
+  if (type === "q3-bias") {
+    return `
+      <div class="lab-box">
+        <h3>Simulateur — Effet d'un jeu d'entraînement déséquilibré</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-top:0;">Faites varier la proportion de photos prises par temps de pluie dans le jeu d'entraînement d'un détecteur de panneaux routiers.</p>
+        <div class="lab-controls">
+          <label>Part d'exemples « pluie » dans l'entraînement : <span id="q3-rain-lbl"></span>
+            <input type="range" id="q3-rain" min="5" max="50" step="5" value="10" oninput="updateLabQ3()" />
+          </label>
+        </div>
+        <div id="q3-out" class="callout" style="margin-bottom:0;"></div>
+      </div>
+    `;
+  }
+  if (type === "q4-tokens") {
+    return `
+      <div class="lab-box">
+        <h3>Simulateur — Génération jeton par jeton & vraisemblance</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-top:0;">Choisissez un <em>system prompt</em> puis cliquez sur un jeton candidat pour prolonger la phrase étape par étape.</p>
+        <div class="lab-controls">
+          <label>System prompt :
+            <select id="q4-sys" onchange="resetLabQ4()">
+              <option value="scolaire">Style rigoureux (cours de Seconde)</option>
+              <option value="poetique">Style imagé (créatif)</option>
+            </select>
+          </label>
+          <button class="btn secondary" onclick="resetLabQ4()">Recommencer</button>
+        </div>
+        <div id="q4-seq" style="margin:0.7rem 0;"></div>
+        <div id="q4-probs"></div>
+      </div>
+    `;
+  }
+  if (type === "q5-eco") {
+    return `
+      <div class="lab-box">
+        <h3>Simulateur — Ordres de grandeur d'empreinte environnementale</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-top:0;">Comparez l'ordre de grandeur de quelques usages quotidiens avec la fabrication d'un smartphone (~70 kg CO₂e).</p>
+        <div class="lab-controls">
+          <label>Heures de vidéo HD / semaine : <span id="q5-vid-lbl"></span>
+            <input type="range" id="q5-vid" min="0" max="25" value="7" oninput="updateLabQ5()" />
+          </label>
+          <label>Requêtes IA générative / jour : <span id="q5-ia-lbl"></span>
+            <input type="range" id="q5-ia" min="0" max="50" value="10" oninput="updateLabQ5()" />
+          </label>
+        </div>
+        <div id="q5-out" class="callout" style="margin-bottom:0;"></div>
+      </div>
+    `;
+  }
+  return "";
+}
+
+function initInteractiveLab(type) {
+  if (type === "q1-metadata") updateLabQ1();
+  if (type === "q2-algo") updateLabQ2();
+  if (type === "q3-bias") updateLabQ3();
+  if (type === "q4-tokens") resetLabQ4();
+  if (type === "q5-eco") updateLabQ5();
+}
+
+function updateLabQ1() {
+  const defs = [[320, 240], [1280, 720], [1920, 1080], [4000, 3000]];
+  const bpps = [1, 8, 24];
+  const bppNames = ["1 bit (noir & blanc)", "8 bits (256 niveaux de gris)", "24 bits (couleurs RVB)"];
+  const r = defs[Number(document.getElementById("q1-res").value) - 1];
+  const bIdx = Number(document.getElementById("q1-bpp").value) - 1;
+  const bpp = bpps[bIdx];
+  document.getElementById("q1-res-lbl").textContent = `${r[0]} × ${r[1]} px`;
+  document.getElementById("q1-bpp-lbl").textContent = bppNames[bIdx];
+  const octets = (r[0] * r[1] * bpp) / 8;
+  const label = octets >= 1e6 ? `${(octets / 1e6).toFixed(2)} Mo` : `${(octets / 1e3).toFixed(1)} ko`;
+  document.getElementById("q1-out").innerHTML = `<strong>Taille brute non compressée : ${label}</strong>Nombre total de pixels : ${(r[0] * r[1]).toLocaleString("fr-FR")}. Une compression JPEG réduirait ce poids en supprimant des détails peu perceptibles (compression avec perte).`;
+}
+
+function updateLabQ2() {
+  const w1 = Number(document.getElementById("q2-w1").value);
+  const w2 = Number(document.getElementById("q2-w2").value);
+  document.getElementById("q2-w1-lbl").textContent = w1;
+  document.getElementById("q2-w2-lbl").textContent = w2;
+  const items = [
+    { name: "Vidéo sensationnaliste (15 s)", clics: 95, duree: 15 },
+    { name: "Explication scientifique (6 min)", clics: 42, duree: 88 },
+    { name: "Reportage terrain (4 min)", clics: 60, duree: 70 }
+  ].map(it => ({ ...it, score: it.clics * w1 + it.duree * w2 }))
+   .sort((a, b) => b.score - a.score);
+
+  document.getElementById("q2-out").innerHTML = items.map((it, i) => `
+    <div style="display:flex;justify-content:space-between;padding:0.45rem 0.7rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:0.4rem;">
+      <span><strong>#${i + 1}</strong> ${it.name}</span>
+      <span>score : <strong>${it.score}</strong></span>
+    </div>
+  `).join("");
+}
+
+function updateLabQ3() {
+  const rain = Number(document.getElementById("q3-rain").value);
+  document.getElementById("q3-rain-lbl").textContent = `${rain} %`;
+  const accSun = Math.min(97, 88 + Math.round((100 - rain) / 10));
+  const accRain = Math.min(93, 45 + Math.round(rain * 0.95));
+  const globalAcc = Math.round((accSun * (100 - rain) + accRain * rain) / 100);
+  document.getElementById("q3-out").innerHTML = `
+    <strong>Réussite globale apparente : ${globalAcc} %</strong>
+    Par beau temps : <strong>${accSun} %</strong> · Par temps de pluie : <strong>${accRain} %</strong>.
+    ${accRain < 70 ? "<br><span style='color:var(--danger);font-weight:600;'>Attention : la moyenne globale masque une forte défaillance sur les cas sous-représentés.</span>" : "<br>Un jeu d'entraînement mieux équilibré réduit l'écart entre conditions."}
+  `;
+}
+
+let q4Tokens = [];
+const Q4_STEPS = {
+  scolaire: [
+    [{ t: "traite", p: 0.56 }, { t: "calcule", p: 0.31 }, { t: "transforme", p: 0.13 }],
+    [{ t: "des données", p: 0.64 }, { t: "des jetons", p: 0.24 }, { t: "des fichiers", p: 0.12 }],
+    [{ t: "pour produire une sortie.", p: 0.71 }, { t: "selon des paramètres appris.", p: 0.29 }]
+  ],
+  poetique: [
+    [{ t: "tisse", p: 0.48 }, { t: "assemble", p: 0.34 }, { t: "esquisse", p: 0.18 }],
+    [{ t: "des fragments de mots", p: 0.52 }, { t: "des constellations de sens", p: 0.33 }, { t: "des échos statistiques", p: 0.15 }],
+    [{ t: "sans jamais les comprendre.", p: 0.62 }, { t: "comme un miroir mathématique.", p: 0.38 }]
+  ]
+};
+
+function resetLabQ4() {
+  q4Tokens = ["Un", "système", "d'IA"];
+  renderLabQ4();
+}
+
+function renderLabQ4() {
+  const mode = document.getElementById("q4-sys").value;
+  const stepIdx = q4Tokens.length - 3;
+  document.getElementById("q4-seq").innerHTML = q4Tokens.map(t => `<span class="token-pill">${t}</span>`).join("");
+  const container = document.getElementById("q4-probs");
+  if (stepIdx >= Q4_STEPS[mode].length) {
+    container.innerHTML = `<div class="callout success" style="margin:0;"><strong>Génération terminée</strong>Le système n'a pas « réfléchi » à la phrase complète : il a estimé le jeton suivant le plus vraisemblable à chaque étape.</div>`;
+    return;
+  }
+  const cands = Q4_STEPS[mode][stepIdx];
+  container.innerHTML = `<div style="font-size:0.86rem;font-weight:600;margin-bottom:0.4rem;">Cliquez sur le prochain jeton à ajouter :</div>` + cands.map((c, i) => `
+    <div class="prob-bar-row">
+      <button class="btn secondary" style="padding:0.25rem 0.5rem;font-size:0.82rem;" onclick="pickQ4Token('${mode}', ${stepIdx}, ${i})">${c.t}</button>
+      <div class="prob-bar-track"><div class="prob-bar-fill" style="width:${Math.round(c.p * 100)}%"></div></div>
+      <span>${Math.round(c.p * 100)} %</span>
+    </div>
+  `).join("");
+}
+
+function pickQ4Token(mode, stepIdx, candIdx) {
+  q4Tokens.push(Q4_STEPS[mode][stepIdx][candIdx].t);
+  renderLabQ4();
+}
+
+function updateLabQ5() {
+  const vid = Number(document.getElementById("q5-vid").value);
+  const ia = Number(document.getElementById("q5-ia").value);
+  document.getElementById("q5-vid-lbl").textContent = `${vid} h/sem`;
+  document.getElementById("q5-ia-lbl").textContent = `${ia} req/jour`;
+  // Ordres de grandeur pédagogiques (ADEME / littérature) : ~0.05 kg CO2e / h vidéo HD ; ~0.002 kg CO2e / requête texte IA
+  const vidYear = vid * 52 * 0.05;
+  const iaYear = ia * 365 * 0.002;
+  const totalUsage = vidYear + iaYear;
+  document.getElementById("q5-out").innerHTML = `
+    <strong>Ordre de grandeur annuel d'usage : ~${totalUsage.toFixed(1)} kg CO₂e / an</strong>
+    Vidéo : ~${vidYear.toFixed(1)} kg · Requêtes texte IA : ~${iaYear.toFixed(1)} kg.<br>
+    À titre de comparaison, la <strong>fabrication d'un seul smartphone</strong> représente environ <strong>70 kg CO₂e</strong> (soit ${totalUsage > 0 ? (70 / totalUsage).toFixed(1) : "∞"} années de cet usage).
+  `;
+}
+
+/* =========================================================================
+   EXÉCUTION PYTHON VIA PYODIDE (CHARGEMENT PARESSEUX)
+   ========================================================================= */
+async function ensurePyodide() {
+  if (pyodideInstance) return pyodideInstance;
+  if (pyodideLoading) return pyodideLoading;
+
+  const dot = document.getElementById("py-dot");
+  const status = document.getElementById("py-status");
+  dot.className = "dot loading";
+  status.textContent = "Chargement de Python (Pyodide) dans le navigateur…";
+
+  pyodideLoading = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    script.onload = async () => {
+      try {
+        pyodideInstance = await loadPyodide();
+        dot.className = "dot ready";
+        status.textContent = "Python prêt (exécution locale)";
+        resolve(pyodideInstance);
+      } catch (err) {
+        status.textContent = "Erreur de chargement de Python";
+        reject(err);
+      }
+    };
+    script.onerror = () => {
+      status.textContent = "Impossible de charger Pyodide (vérifiez la connexion réseau)";
+      reject(new Error("Échec du chargement de Pyodide"));
+    };
+    document.head.appendChild(script);
+  });
+  return pyodideLoading;
+}
+
+async function execPython(code) {
+  const py = await ensurePyodide();
+  let stdout = "";
+  py.setStdout({ batched: (msg) => { stdout += msg + "\n"; } });
+  py.setStderr({ batched: (msg) => { stdout += msg + "\n"; } });
+  await py.runPythonAsync(code);
+  return stdout.trim();
+}
+
+async function runLessonPython() {
+  const ch = CHAPTERS.find(c => c.id === currentChapterId);
+  const code = document.getElementById("lesson-code").value;
+  const outEl = document.getElementById("lesson-console");
+  const statusEl = document.getElementById("lesson-py-status");
+  outEl.className = "console-out";
+  outEl.textContent = "Exécution en cours…";
+
+  try {
+    const out = await execPython(code);
+    outEl.textContent = out || "(Aucune sortie affichée)";
+    if (ch.pyTest(out)) {
+      state.chapters[ch.id].code = true;
+      saveState();
+      statusEl.innerHTML = `<div class="callout success"><strong>Exercice réussi ✓</strong>Votre modification produit bien le résultat attendu. Vous pouvez passer au quiz de validation.</div>`;
+    } else {
+      statusEl.innerHTML = `<div class="callout ethics"><strong>Presque !</strong>Le programme s'est exécuté sans erreur, mais la sortie ne correspond pas encore exactement à la consigne. Vérifiez votre condition ou utilisez l'indice.</div>`;
+    }
+  } catch (err) {
+    outEl.className = "console-out error";
+    outEl.textContent = String(err);
+    statusEl.innerHTML = "";
+  }
+}
+
+function showHint() {
+  const el = document.getElementById("lesson-hint");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function resetLessonCode() {
+  const ch = CHAPTERS.find(c => c.id === currentChapterId);
+  document.getElementById("lesson-code").value = ch.pyStarter;
+}
+
+function fillSolution() {
+  const ch = CHAPTERS.find(c => c.id === currentChapterId);
+  document.getElementById("lesson-code").value = ch.pySolution;
+}
+
+/* =========================================================================
+   QUIZ
+   ========================================================================= */
+let quizSelections = {};
+
+function selectQuizOpt(qIdx, oIdx) {
+  quizSelections[qIdx] = oIdx;
+  const box = document.querySelector(`.quiz-item[data-qidx="${qIdx}"]`);
+  box.querySelectorAll(".quiz-opt").forEach(btn => {
+    btn.classList.toggle("selected", Number(btn.dataset.oidx) === oIdx);
+  });
+}
+
+function checkQuiz(chId) {
+  const ch = CHAPTERS.find(c => c.id === chId);
+  let score = 0;
+  ch.quiz.forEach((item, idx) => {
+    const chosen = quizSelections[idx];
+    const box = document.querySelector(`.quiz-item[data-qidx="${idx}"]`);
+    box.querySelectorAll(".quiz-opt").forEach(btn => {
+      const o = Number(btn.dataset.oidx);
+      btn.classList.remove("correct", "wrong");
+      if (o === item.ans) btn.classList.add("correct");
+      else if (o === chosen) btn.classList.add("wrong");
+    });
+    if (chosen === item.ans) score++;
+    document.getElementById(`qfb-${idx}`).textContent = item.exp;
+  });
+
+  const res = document.getElementById("quiz-result");
+  if (score === ch.quiz.length) {
+    state.chapters[chId].quiz = true;
+    saveState();
+    res.style.color = "var(--success)";
+    res.textContent = `Parfait (${score}/${ch.quiz.length}) ! Question validée et notions débloquées dans le Lexique.`;
+  } else {
+    res.style.color = "var(--warn)";
+    res.textContent = `Score : ${score}/${ch.quiz.length}. Lisez les explications puis réessayez pour valider le chapitre.`;
+  }
+}
+
+/* =========================================================================
+   LEXIQUE & FLASHCARDS
+   ========================================================================= */
+function isTermUnlocked(termObj) {
+  return state.teacherMode || isChapterDone(termObj.q);
+}
+
+function setLexMode(mode) {
+  lexMode = mode;
+  flashIndex = 0;
+  flashFlipped = false;
+  document.getElementById("btn-mode-list").className = mode === "list" ? "btn" : "btn secondary";
+  document.getElementById("btn-mode-cards").className = mode === "cards" ? "btn" : "btn secondary";
+  renderLexique();
+}
+
+function getFilteredTerms() {
+  const qFilter = document.getElementById("lex-filter").value;
+  const search = document.getElementById("lex-search").value.trim().toLowerCase();
+  return LEXIQUE.filter(t => {
+    if (qFilter !== "all" && String(t.q) !== qFilter) return false;
+    if (search && !(t.term.toLowerCase().includes(search) || t.def.toLowerCase().includes(search))) return false;
+    return true;
+  });
+}
+
+function renderLexique() {
+  const container = document.getElementById("lexique-content");
+  const terms = getFilteredTerms();
+
+  if (lexMode === "list") {
+    container.innerHTML = `<div class="lexique-grid">` + terms.map(t => {
+      const open = isTermUnlocked(t);
+      const mastered = state.masteredTerms.includes(t.id);
+      return `
+        <div class="term-card ${open ? "" : "locked"}">
+          <div class="term-head">
+            <span class="term-title">${open ? t.term : "🔒 " + t.term}</span>
+            <span class="term-q">Q${t.q}</span>
+          </div>
+          <p style="margin:0.25rem 0 0.6rem;font-size:0.89rem;color:var(--text-muted);">
+            ${open ? t.def : `Validez le quiz de la Question ${t.q} pour débloquer cette notion.`}
+          </p>
+          ${open ? `<button class="btn secondary" style="padding:0.25rem 0.6rem;font-size:0.78rem;" onclick="toggleMastered('${t.id}')">${mastered ? "Maîtrisée ✓" : "Marquer comme maîtrisée"}</button>` : ""}
+        </div>
+      `;
+    }).join("") + `</div>`;
+  } else {
+    const unlocked = terms.filter(isTermUnlocked);
+    if (unlocked.length === 0) {
+      container.innerHTML = `<div class="callout"><strong>Aucune carte débloquée dans cette sélection</strong>Validez au moins une question du Parcours (ou activez le mode professeur dans le pied de page) pour vous entraîner avec les cartes mémoire.</div>`;
+      return;
+    }
+    if (flashIndex >= unlocked.length) flashIndex = 0;
+    const card = unlocked[flashIndex];
+    const mastered = state.masteredTerms.includes(card.id);
+    container.innerHTML = `
+      <div class="flashcard-stage">
+        <div class="flashcard" onclick="flipCard()">
+          <span class="flashcard-meta">Question ${card.q} · Carte ${flashIndex + 1} / ${unlocked.length}</span>
+          <div class="flashcard-term">${card.term}</div>
+          ${flashFlipped ? `<p class="flashcard-def">${card.def}</p>` : `<p class="flashcard-hint">Cliquez sur la carte pour révéler la définition</p>`}
+        </div>
+        <div style="display:flex;justify-content:center;gap:0.6rem;margin-top:1rem;flex-wrap:wrap;">
+          <button class="btn secondary" onclick="stepCard(-1)">← Précédente</button>
+          <button class="btn ${mastered ? "success" : "secondary"}" onclick="toggleMastered('${card.id}')">${mastered ? "Maîtrisée ✓" : "Je connais"}</button>
+          <button class="btn" onclick="stepCard(1)">Suivante →</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function flipCard() {
+  flashFlipped = !flashFlipped;
+  renderLexique();
+}
+
+function stepCard(delta) {
+  const unlocked = getFilteredTerms().filter(isTermUnlocked);
+  if (!unlocked.length) return;
+  flashIndex = (flashIndex + delta + unlocked.length) % unlocked.length;
+  flashFlipped = false;
+  renderLexique();
+}
+
+function toggleMastered(termId) {
+  const idx = state.masteredTerms.indexOf(termId);
+  if (idx >= 0) state.masteredTerms.splice(idx, 1);
+  else state.masteredTerms.push(termId);
+  saveState();
+  renderLexique();
+}
+
+/* =========================================================================
+   BAC À SABLE PYTHON
+   ========================================================================= */
+function loadSandboxPreset() {
+  const key = document.getElementById("sandbox-preset").value;
+  document.getElementById("sandbox-code").value = SANDBOX_PRESETS[key];
+}
+
+async function runSandbox() {
+  const code = document.getElementById("sandbox-code").value;
+  const outEl = document.getElementById("sandbox-out");
+  outEl.className = "console-out";
+  outEl.textContent = "Exécution en cours…";
+  try {
+    const out = await execPython(code);
+    outEl.textContent = out || "(Aucune sortie affichée)";
+  } catch (err) {
+    outEl.className = "console-out error";
+    outEl.textContent = String(err);
+  }
+}
+
+/* =========================================================================
+   PROFIL & EXPORT
+   ========================================================================= */
+function renderProfil() {
+  const qDone = CHAPTERS.filter(c => state.chapters[c.id].quiz).length;
+  const pyDone = CHAPTERS.filter(c => state.chapters[c.id].code).length;
+  const unlockedCount = LEXIQUE.filter(isTermUnlocked).length;
+
+  document.getElementById("profile-stats").innerHTML = `
+    <div class="stat-box"><div class="stat-val">${qDone} / ${CHAPTERS.length}</div><div class="stat-lbl">Questions validées</div></div>
+    <div class="stat-box"><div class="stat-val">${pyDone} / ${CHAPTERS.length}</div><div class="stat-lbl">Exercices Python réussis</div></div>
+    <div class="stat-box"><div class="stat-val">${state.masteredTerms.length} / ${LEXIQUE.length}</div><div class="stat-lbl">Notions maîtrisées (${unlockedCount} débloquées)</div></div>
+    <div class="stat-box"><div class="stat-val">${state.streak} j</div><div class="stat-lbl">Série quotidienne</div></div>
+  `;
+
+  document.getElementById("competences-list").innerHTML = COMPETENCES.map((comp, i) => {
+    const done = isChapterDone(i + 1);
+    return `
+      <div style="display:flex;align-items:flex-start;gap:0.65rem;padding:0.55rem 0;border-bottom:1px solid var(--border);">
+        <span style="font-weight:800;color:${done ? "var(--success)" : "var(--text-muted)"};">${done ? "✓" : "○"}</span>
+        <span style="font-size:0.93rem;">${comp}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "synapse_ia_info_progression.json";
+  a.click();
+}
+
+function importProgress(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = Object.assign(defaultState(), JSON.parse(reader.result));
+      saveState();
+      renderProfil();
+      alert("Progression importée avec succès.");
+    } catch (e) {
+      alert("Fichier JSON invalide.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetProgress() {
+  if (!confirm("Effacer toute la progression enregistrée dans ce navigateur ?")) return;
+  state = defaultState();
+  saveState();
+  renderProfil();
+}
+
+/* =========================================================================
+   ESPACE PROFESSEUR
+   ========================================================================= */
+function openTeacherModal() {
+  document.getElementById("teacher-solutions").innerHTML = CHAPTERS.map(ch => `
+    <details style="margin-bottom:0.6rem;border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.8rem;">
+      <summary style="cursor:pointer;font-weight:700;">${ch.short} — Corrigé Python</summary>
+      <pre style="background:var(--code-bg);color:var(--code-fg);padding:0.8rem;border-radius:8px;overflow-x:auto;font-size:0.82rem;">${ch.pySolution.replace(/</g, "&lt;")}</pre>
+    </details>
+  `).join("");
+  document.getElementById("teacher-modal").classList.add("open");
+}
+
+function closeTeacherModal() {
+  document.getElementById("teacher-modal").classList.remove("open");
+}
+
+function toggleTeacherMode(enabled) {
+  state.teacherMode = enabled;
+  saveState();
+  if (currentChapterId) renderLesson();
+  renderLexique();
+}
+
+/* =========================================================================
+   INITIALISATION
+   ========================================================================= */
+updateHeaderStats();
+renderParcours();
+loadSandboxPreset();
+</script>
+</body>
+</html>
